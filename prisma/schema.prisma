@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Design {
+  id          String        @id @default(cuid())
+  name        String
+  htmlContent String        @default("")
+  prompt      String        @default("")
+  thumbnail   String?
+  isStarred   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  messages    ChatMessage[]
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  designId  String
+  role      String   // "user" | "assistant"
+  content   String
+  createdAt DateTime @default(now())
+  design    Design   @relation(fields: [designId], references: [id], onDelete: Cascade)
+}
+
+model AppConfig {
+  id       String @id @default("default")
+  apiKey   String?
+  model    String @default("default")
+  theme    String @default("dark")
+  language String @default("ar")
+  provider String @default("openai")
+}
