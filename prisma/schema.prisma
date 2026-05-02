@@ -14,25 +14,54 @@ model Design {
   prompt      String        @default("")
   thumbnail   String?
   isStarred   Boolean       @default(false)
+  viewport    String        @default("desktop")
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   messages    ChatMessage[]
+  snapshots   Snapshot[]
 }
 
 model ChatMessage {
-  id        String   @id @default(cuid())
-  designId  String
-  role      String   // "user" | "assistant"
-  content   String
-  createdAt DateTime @default(now())
-  design    Design   @relation(fields: [designId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  designId   String
+  role       String   // "user" | "assistant" | "tool"
+  content    String
+  toolName   String?
+  toolCallId String?
+  metadata   String?  // JSON string for tool call args/results
+  createdAt  DateTime @default(now())
+  design     Design   @relation(fields: [designId], references: [id], onDelete: Cascade)
+}
+
+model Snapshot {
+  id          String   @id @default(cuid())
+  designId    String
+  htmlContent String
+  label       String?
+  thumbnail   String?
+  createdAt   DateTime @default(now())
+  design      Design   @relation(fields: [designId], references: [id], onDelete: Cascade)
+}
+
+model Provider {
+  id           String   @id @default(cuid())
+  name         String
+  provider     String   // "anthropic" | "openai" | "google" | "ollama" | "openrouter" | "custom"
+  apiKey       String?
+  baseUrl      String?
+  defaultModel String
+  isActive     Boolean  @default(false)
+  isBuiltIn    Boolean  @default(false)
+  wire         String   @default("openai") // "openai" | "anthropic" | "google"
+  httpHeaders  String?  // JSON
+  queryParams  String?  // JSON
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model AppConfig {
   id       String @id @default("default")
-  apiKey   String?
   model    String @default("default")
   theme    String @default("dark")
   language String @default("ar")
-  provider String @default("openai")
 }

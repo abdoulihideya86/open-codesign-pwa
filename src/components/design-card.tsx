@@ -3,12 +3,13 @@
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Star, Trash2, MoreVertical, Clock } from 'lucide-react';
+import { Star, Trash2, MoreVertical, Clock, Copy, Download } from 'lucide-react';
 import type { Design } from '@/lib/design-store';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
@@ -18,6 +19,8 @@ interface DesignCardProps {
   onDelete: (id: string) => void;
   onToggleStar: (id: string, starred: boolean) => void;
   onRename: (id: string, name: string) => void;
+  onDuplicate: (id: string) => void;
+  onExport: (id: string) => void;
 }
 
 export function DesignCard({
@@ -26,6 +29,8 @@ export function DesignCard({
   onDelete,
   onToggleStar,
   onRename,
+  onDuplicate,
+  onExport,
 }: DesignCardProps) {
   const timeAgo = getTimeAgo(new Date(design.updatedAt));
 
@@ -78,6 +83,26 @@ export function DesignCard({
           />
         </button>
 
+        {/* Quick actions overlay */}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 rounded-md bg-white/20 hover:bg-white/30 text-white"
+            onClick={(e) => { e.stopPropagation(); onDuplicate(design.id); }}
+          >
+            <Copy className="w-3 h-3" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 rounded-md bg-white/20 hover:bg-white/30 text-white"
+            onClick={(e) => { e.stopPropagation(); onExport(design.id); }}
+          >
+            <Download className="w-3 h-3" />
+          </Button>
+        </div>
+
         {/* Dropdown menu */}
         <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <DropdownMenu>
@@ -91,7 +116,7 @@ export function DesignCard({
                 <MoreVertical className="w-3.5 h-3.5" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-40">
+            <DropdownMenuContent align="start" className="w-44" dir="rtl">
               <DropdownMenuItem
                 onClick={(e) => {
                   e.stopPropagation();
@@ -101,6 +126,25 @@ export function DesignCard({
               >
                 إعادة تسمية
               </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDuplicate(design.id);
+                }}
+              >
+                <Copy className="w-4 h-4 ml-2" />
+                نسخ
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onExport(design.id);
+                }}
+              >
+                <Download className="w-4 h-4 ml-2" />
+                تصدير HTML
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"
                 onClick={(e) => {

@@ -12,16 +12,7 @@ export async function GET() {
       });
     }
 
-    // Don't expose the full API key
-    const safeConfig = {
-      ...config,
-      apiKey: config.apiKey
-        ? `${config.apiKey.slice(0, 4)}...${config.apiKey.slice(-4)}`
-        : null,
-      hasApiKey: !!config.apiKey,
-    };
-
-    return NextResponse.json(safeConfig);
+    return NextResponse.json(config);
   } catch (error) {
     console.error('Error fetching config:', error);
     return NextResponse.json(
@@ -35,45 +26,24 @@ export async function GET() {
 export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
-    const { apiKey, model, theme, language, provider } = body;
-
-    // Get current config to check if API key should be updated
-    const currentConfig = await db.appConfig.findUnique({ where: { id: 'default' } });
-
-    // Only update API key if it's a new full key (not masked)
-    const shouldUpdateApiKey = apiKey && !apiKey.includes('...');
-    const resolvedApiKey = shouldUpdateApiKey
-      ? apiKey
-      : currentConfig?.apiKey || null;
+    const { model, theme, language } = body;
 
     const config = await db.appConfig.upsert({
       where: { id: 'default' },
       update: {
-        ...(apiKey !== undefined && { apiKey: resolvedApiKey }),
         ...(model !== undefined && { model }),
         ...(theme !== undefined && { theme }),
         ...(language !== undefined && { language }),
-        ...(provider !== undefined && { provider }),
       },
       create: {
         id: 'default',
-        apiKey: resolvedApiKey,
         model: model || 'default',
         theme: theme || 'dark',
         language: language || 'ar',
-        provider: provider || 'openai',
       },
     });
 
-    const safeConfig = {
-      ...config,
-      apiKey: config.apiKey
-        ? `${config.apiKey.slice(0, 4)}...${config.apiKey.slice(-4)}`
-        : null,
-      hasApiKey: !!config.apiKey,
-    };
-
-    return NextResponse.json(safeConfig);
+    return NextResponse.json(config);
   } catch (error) {
     console.error('Error updating config:', error);
     return NextResponse.json(

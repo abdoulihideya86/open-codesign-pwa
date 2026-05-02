@@ -8,6 +8,7 @@ import { WorkspaceView } from '@/components/workspace/workspace-view';
 import { SettingsView } from '@/components/settings/settings-view';
 import { MobileNav } from '@/components/mobile-nav';
 import { LayoutGrid, Plus, Settings } from 'lucide-react';
+import { Toaster } from '@/components/ui/sonner';
 
 export default function Home() {
   const { currentView, setCurrentView, setActiveDesignId, setConfig, setInstallPrompt } =
